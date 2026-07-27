@@ -98,10 +98,22 @@ export const getAnalysis = asyncHandler(async (req, res) => {
     .select('*')
     .eq('analysis_id', id)
     .order('created_at', { ascending: true });
-  
+
   res.json({
     success: true,
-    data: { analysis, chats: chats || [] },
+    data: {
+      // analyzeCode()/uploadFile() return bugs/security/optimizations
+      // alongside the *_report DB columns (see analysisService.js) — mirror
+      // that shape here so a freshly-analyzed result and one reloaded from
+      // history look identical to the frontend.
+      analysis: {
+        ...analysis,
+        bugs: analysis.bugs_report,
+        security: analysis.security_report,
+        optimizations: analysis.optimization_report,
+      },
+      chats: chats || [],
+    },
   });
 });
 

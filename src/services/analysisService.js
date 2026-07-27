@@ -74,7 +74,7 @@ async function callOpenAI(prompt, model = 'gpt-4o-mini') {
   return completion.choices[0].message.content;
 }
 
-function extractJson(text) {
+export function extractJson(text) {
   const jsonMatch = text.match(/\{[\s\S]*\}/);
   if (jsonMatch) {
     try {
@@ -84,6 +84,15 @@ function extractJson(text) {
     }
   }
   throw new Error('No JSON found in AI response');
+}
+
+// The AI doesn't always keep to short values for these fields (e.g. a
+// "time_complexity" of "O(n) where n is the length of the input array,
+// since we iterate once" instead of "O(n)") — clamp to the DB column
+// widths so a verbose-but-otherwise-valid response can't crash the save
+// with a Postgres "value too long for type character varying" error.
+function clamp(value, maxLength) {
+  return typeof value === 'string' && value.length > maxLength ? value.slice(0, maxLength) : value;
 }
 
 export const analysisService = {
@@ -129,12 +138,12 @@ export const analysisService = {
       .from('analyses')
       .insert({
         user_id: userId,
-        language: analysis.language,
-        framework: analysis.framework,
-        paradigm: analysis.paradigm,
+        language: clamp(analysis.language, 50),
+        framework: clamp(analysis.framework, 100),
+        paradigm: clamp(analysis.paradigm, 100),
         summary: analysis.summary,
-        complexity_time: analysis.time_complexity,
-        complexity_space: analysis.space_complexity,
+        complexity_time: clamp(analysis.time_complexity, 50),
+        complexity_space: clamp(analysis.space_complexity, 50),
         security_report: analysis.security,
         optimization_report: analysis.optimizations,
         refactored_code: analysis.refactored_code,

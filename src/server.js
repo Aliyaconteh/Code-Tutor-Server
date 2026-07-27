@@ -6,10 +6,10 @@ const startServer = () => {
     const server = app.listen(config.port, () => {
       console.log(`
 ╔══════════════════════════════════════════════════════════════╗
-║  Smart Code Tutor Server                                     ║
-║  Running on port ${config.port}                                    ║
-║  Environment: ${config.nodeEnv}                                ║
-║  Client URL: ${config.client.url}                               ║
+║  DevMind Server                                  ║
+║  Running on port ${config.port}                              ║
+║  Environment: ${config.nodeEnv}                              ║
+║  Client URL: ${config.client.url}                            ║
 ╚══════════════════════════════════════════════════════════════╝
       `);
     });
